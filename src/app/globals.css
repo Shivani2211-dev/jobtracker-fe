@@ -1,186 +1,26 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* ── tokens ──────────────────────────────────────────────────────────────── */
-:root {
-  --bg-page:        #ffffff;
-  --bg-page-end:    #f8faff;
-  --bg-secondary:   #f5f8ff;
-  --text-base:      #0a1428;
-  --text-secondary: #6c757d;
-  --border-base:    #dee2e6;
-  --border-light:   #e9ecef;
-  --accent:         #0d6efd;
-  --accent-ring:    rgba(13, 110, 253, 0.25);
-  --success:        #198754;
-  --warning:        #ffc107;
-  --danger:         #dc3545;
-  --info:           #0dcaf0;
-  --radius:         12px;
-  --radius-sm:      6px;
-  --shadow-sm:      0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-  --shadow-md:      0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-  --shadow-lg:      0 1rem 3rem rgba(0, 0, 0, 0.175);
-  --transition:     200ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-page:        #f5f5f5;
-    --bg-page-end:    #f5f5f5;
-    --bg-secondary:   #eeeeee;
-    --text-base:      #1a1a1a;
-    --text-secondary: #555555;
-    --border-base:    #d0d0d0;
-    --border-light:   #e0e0e0;
-    --accent:         #0d6efd;
-    --accent-ring:    rgba(13, 110, 253, 0.25);
-  }
-}
-
-/* ── reset ───────────────────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-/* ── base ────────────────────────────────────────────────────────────────── */
+html,
+body {
+  min-height: 100dvh;
+}
+
 body {
   margin: 0;
-  min-height: 100dvh;
-  background-color: var(--bg-page);
-  background-image: none;
-  color: var(--text-base);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-               "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-               sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── form controls ───────────────────────────────────────────────────────── */
-input,
-textarea,
-select {
-  display: block;
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--border-base);
-  border-radius: var(--radius-sm);
-  background-color: white;
-  color: var(--text-base);
-  outline: none;
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.5;
-  transition:
-    border-color var(--transition),
-    box-shadow var(--transition),
-    background-color var(--transition);
-}
-
-@media (prefers-color-scheme: dark) {
-  input,
-  textarea,
-  select {
-    background-color: #ffffff;
-    border-color: #d0d0d0;
-    color: #1a1a1a;
-  }
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--text-secondary);
-}
-
-input:hover:not(:disabled),
-textarea:hover:not(:disabled),
-select:hover:not(:disabled) {
-  border-color: #adb5bd;
-}
-
-@media (prefers-color-scheme: dark) {
-  input:hover:not(:disabled),
-  textarea:hover:not(:disabled),
-  select:hover:not(:disabled) {
-    border-color: #495057;
-  }
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
-  background-color: white;
-}
-
-@media (prefers-color-scheme: dark) {
-  input:focus,
-  textarea:focus,
-  select:focus {
-    background-color: #ffffff;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-ring);
-  }
-}
-
-input:disabled,
-textarea:disabled,
-select:disabled {
-  background-color: #e9ecef;
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-@media (prefers-color-scheme: dark) {
-  input:disabled,
-  textarea:disabled,
-  select:disabled {
-    background-color: #f0f0f0;
-  }
-}
-
-/* ── buttons ─────────────────────────────────────────────────────────────── */
-button {
-  border: none;
-  border-radius: var(--radius-sm);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  cursor: pointer;
-  transition:
-    background-color var(--transition),
-    border-color var(--transition),
-    box-shadow var(--transition),
-    opacity var(--transition),
-    transform var(--transition);
-}
-
-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-button:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-/* ── reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration:        0.01ms !important;
-    animation-iteration-count: 1      !important;
-    transition-duration:       0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

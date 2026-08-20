@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 
 export default function HomePage() {
   const router = useRouter();
@@ -10,5 +12,16 @@ export default function HomePage() {
     router.replace(localStorage.getItem("token") ? "/dashboard" : "/auth/login");
   }, [router]);
 
-  return <main className="p-8">Loading...</main>;
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: "100dvh",
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  );
 }

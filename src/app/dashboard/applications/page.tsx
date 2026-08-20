@@ -1,12 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarClock, Mail, Plus, Trash2 } from "lucide-react";
+import AddIcon from "@mui/icons-material/Add";
+import EventIcon from "@mui/icons-material/EventOutlined";
+import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import MailIcon from "@mui/icons-material/MailOutline";
+import StickyNote2Icon from "@mui/icons-material/StickyNote2Outlined";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import CardBase from "@mui/material/Card";
+import Chip from "@mui/material/Chip";
+import Divider from "@mui/material/Divider";
+import FormControl from "@mui/material/FormControl";
+import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Paper from "@mui/material/Paper";
+import Select from "@mui/material/Select";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { applicationsApi } from "@/lib/api";
 import type { Application, Status } from "@/types";
-import { STATUS_CONFIG } from "@/types";
 
 const statuses: Status[] = ["Applied", "Interview", "Offer", "Rejected"];
+
+const STATUS_COLOR: Record<Status, "info" | "warning" | "success" | "error"> = {
+  Applied: "info",
+  Interview: "warning",
+  Offer: "success",
+  Rejected: "error",
+};
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
@@ -35,157 +60,175 @@ export default function ApplicationsPage() {
   }
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[380px_1fr]">
-      {/* Form */}
-      <form action={create} className="h-fit rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="mb-6 flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 text-green-600">
-            <Plus className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="font-semibold text-gray-900">Track Application</h2>
-            <p className="mt-1 text-xs text-gray-600">Log contacts, follow-ups</p>
-          </div>
-        </div>
-
-        <div className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-xs font-semibold text-gray-600">Company</label>
-              <input name="company" placeholder="Company name" required />
-            </div>
-            <div>
-              <label className="mb-2 block text-xs font-semibold text-gray-600">Job Title</label>
-              <input name="title" placeholder="Position" required />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Status</label>
-            <select name="status" defaultValue="Applied">
-              {statuses.map((status) => (
-                <option key={status}>{status}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Source</label>
-            <input name="source" placeholder="e.g. LinkedIn, Job Board" />
-          </div>
-
-          <div className="h-px bg-gray-200" />
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Contact Name</label>
-            <input name="contact_name" placeholder="Hiring manager name" />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Contact Email</label>
-            <input name="contact_email" type="email" placeholder="Contact email" />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Follow-up Date</label>
-            <input name="follow_up_date" type="datetime-local" />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Reminder Note</label>
-            <textarea name="reminder_note" placeholder="What to follow up about?" rows={2} />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-semibold text-gray-600">Additional Notes</label>
-            <textarea name="notes" placeholder="Any other notes..." rows={2} />
-          </div>
-
-          <button className="rounded-lg bg-gradient-to-r from-green-600 to-green-700 px-4 py-2.5 font-semibold text-white shadow-md shadow-green-500/30 hover:shadow-lg hover:shadow-green-500/40 hover:from-green-700 hover:to-green-800">
-            Save Application
-          </button>
-        </div>
-      </form>
-
-      {/* Applications List */}
-      <div className="grid content-start gap-4">
-        {applications.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 py-12 text-center">
-            <Mail className="mx-auto mb-3 h-8 w-8 text-gray-400" />
-            <p className="text-sm font-medium text-gray-600">No applications tracked yet</p>
-            <p className="mt-1 text-xs text-gray-500">Add your first application above</p>
-          </div>
-        ) : (
-          applications.map((application) => (
-            <article
-              key={application.id}
-              className="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all hover:shadow-md"
+    <Grid container spacing={3}>
+      <Grid size={{ xs: 12, lg: 4 }}>
+        <CardBase sx={{ p: 3, height: "fit-content" }} component="form" action={create}>
+          <Stack direction="row" spacing={1.5} sx={{ mb: 3 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: 2,
+                bgcolor: "#dcfce7",
+                color: "success.main",
+                display: "grid",
+                placeItems: "center",
+              }}
             >
-              {/* Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900">{application.title}</h3>
-                  <p className="mt-1 text-sm text-gray-600">{application.company}</p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold text-white ${
-                    application.status === "Applied"
-                      ? "bg-blue-500"
-                      : application.status === "Interview"
-                        ? "bg-green-500"
-                        : application.status === "Offer"
-                          ? "bg-emerald-500"
-                          : "bg-red-500"
-                  }`}
-                >
-                  {application.status}
-                </span>
-              </div>
+              <AddIcon fontSize="small" />
+            </Box>
+            <Box>
+              <Typography variant="subtitle1" fontWeight={700}>
+                Track Application
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Log contacts, follow-ups
+              </Typography>
+            </Box>
+          </Stack>
 
-              {/* Details */}
-              <div className="mt-4 space-y-2">
-                {application.source ? (
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium text-gray-700">Source:</span> {application.source}
-                  </p>
-                ) : null}
+          <Stack spacing={2.25}>
+            <Grid container spacing={2}>
+              <Grid size={6}>
+                <TextField name="company" label="Company" placeholder="Company name" required fullWidth />
+              </Grid>
+              <Grid size={6}>
+                <TextField name="title" label="Job Title" placeholder="Position" required fullWidth />
+              </Grid>
+            </Grid>
 
-                {application.contact_email ? (
-                  <p className="flex items-center gap-2 text-sm text-gray-600">
-                    <Mail className="h-4 w-4 text-gray-400" />
-                    <span className="break-all">{application.contact_email}</span>
-                  </p>
-                ) : null}
+            <FormControl fullWidth size="small">
+              <InputLabel id="app-status-label">Status</InputLabel>
+              <Select labelId="app-status-label" name="status" label="Status" defaultValue="Applied">
+                {statuses.map((status) => (
+                  <MenuItem key={status} value={status}>
+                    {status}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
-                {application.follow_up_date ? (
-                  <p className="flex items-center gap-2 text-sm text-gray-600">
-                    <CalendarClock className="h-4 w-4 text-gray-400" />
-                    <span>Follow up {new Date(application.follow_up_date).toLocaleDateString()} at {new Date(application.follow_up_date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                  </p>
-                ) : null}
+            <TextField name="source" label="Source" placeholder="e.g. LinkedIn, Job Board" fullWidth />
 
-                {application.reminder_note ? (
-                  <p className="mt-2 rounded-lg border-l-4 border-yellow-400 bg-yellow-50 py-2 pl-3 pr-3 text-sm text-yellow-800">
-                    📝 {application.reminder_note}
-                  </p>
-                ) : null}
-              </div>
+            <Divider />
 
-              {/* Delete Button */}
-              <button
-                className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 opacity-0 transition-opacity group-hover:opacity-100"
-                onClick={async () => {
-                  await applicationsApi.remove(application.id);
-                  await load();
+            <TextField name="contact_name" label="Contact Name" placeholder="Hiring manager name" fullWidth />
+            <TextField name="contact_email" label="Contact Email" type="email" placeholder="Contact email" fullWidth />
+            <TextField
+              name="follow_up_date"
+              label="Follow-up Date"
+              type="datetime-local"
+              InputLabelProps={{ shrink: true }}
+              fullWidth
+            />
+            <TextField name="reminder_note" label="Reminder Note" placeholder="What to follow up about?" multiline minRows={2} fullWidth />
+            <TextField name="notes" label="Additional Notes" placeholder="Any other notes..." multiline minRows={2} fullWidth />
+
+            <Button type="submit" variant="contained" color="success" size="large">
+              Save Application
+            </Button>
+          </Stack>
+        </CardBase>
+      </Grid>
+
+      <Grid size={{ xs: 12, lg: 8 }}>
+        <Stack spacing={2}>
+          {applications.length === 0 ? (
+            <Paper variant="outlined" sx={{ py: 7, textAlign: "center", borderStyle: "dashed", bgcolor: "grey.50" }}>
+              <MailIcon sx={{ fontSize: 32, color: "grey.400", mb: 1.5 }} />
+              <Typography variant="body2" fontWeight={600}>
+                No applications tracked yet
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Add your first application above
+              </Typography>
+            </Paper>
+          ) : (
+            applications.map((application) => (
+              <CardBase
+                key={application.id}
+                sx={{
+                  p: 2.5,
+                  transition: "box-shadow .2s",
+                  "&:hover": { boxShadow: "0 4px 16px rgba(15,23,42,0.08)" },
+                  "&:hover .app-delete": { opacity: 1 },
                 }}
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                Delete
-              </button>
-            </article>
-          ))
-        )}
-      </div>
-    </section>
+                <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2} flexWrap="wrap">
+                  <Box sx={{ flex: 1, minWidth: 200 }}>
+                    <Typography variant="subtitle1" fontWeight={700}>
+                      {application.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                      {application.company}
+                    </Typography>
+                  </Box>
+                  <Chip label={application.status} color={STATUS_COLOR[application.status]} size="small" />
+                </Stack>
+
+                <Stack spacing={1} sx={{ mt: 2 }}>
+                  {application.source && (
+                    <Typography variant="caption" color="text.secondary">
+                      <Box component="span" fontWeight={600} color="text.primary">
+                        Source:
+                      </Box>{" "}
+                      {application.source}
+                    </Typography>
+                  )}
+
+                  {application.contact_email && (
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <MailIcon sx={{ fontSize: 16, color: "text.secondary" }} />
+                      <Typography variant="body2" color="text.secondary" sx={{ wordBreak: "break-all" }}>
+                        {application.contact_email}
+                      </Typography>
+                    </Stack>
+                  )}
+
+                  {application.follow_up_date && (
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <EventIcon sx={{ fontSize: 16, color: "text.secondary" }} />
+                      <Typography variant="body2" color="text.secondary">
+                        Follow up {new Date(application.follow_up_date).toLocaleDateString()} at{" "}
+                        {new Date(application.follow_up_date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </Typography>
+                    </Stack>
+                  )}
+
+                  {application.reminder_note && (
+                    <Paper
+                      variant="outlined"
+                      sx={{ mt: 1, py: 1, px: 1.5, bgcolor: "#fffbeb", borderColor: "#fde68a", borderLeft: "4px solid #facc15" }}
+                    >
+                      <Stack direction="row" spacing={1} alignItems="flex-start">
+                        <StickyNote2Icon sx={{ fontSize: 16, color: "#b45309", mt: 0.25 }} />
+                        <Typography variant="body2" sx={{ color: "#92400e" }}>
+                          {application.reminder_note}
+                        </Typography>
+                      </Stack>
+                    </Paper>
+                  )}
+                </Stack>
+
+                <Button
+                  className="app-delete"
+                  size="small"
+                  color="error"
+                  variant="outlined"
+                  startIcon={<DeleteIcon fontSize="small" />}
+                  sx={{ mt: 2, opacity: { xs: 1, sm: 0 }, transition: "opacity .2s" }}
+                  onClick={async () => {
+                    await applicationsApi.remove(application.id);
+                    await load();
+                  }}
+                >
+                  Delete
+                </Button>
+              </CardBase>
+            ))
+          )}
+        </Stack>
+      </Grid>
+    </Grid>
   );
 }

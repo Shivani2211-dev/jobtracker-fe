@@ -3,16 +3,36 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { BarChart3, Bell, Brain, BriefcaseBusiness, ClipboardList, LogOut, UserRound } from "lucide-react";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import BarChartIcon from "@mui/icons-material/BarChart";
+import LogoutIcon from "@mui/icons-material/Logout";
+import NotificationsIcon from "@mui/icons-material/NotificationsNone";
+import PersonIcon from "@mui/icons-material/PersonOutline";
+import PsychologyIcon from "@mui/icons-material/Psychology";
+import WorkIcon from "@mui/icons-material/WorkOutline";
+import AssignmentIcon from "@mui/icons-material/AssignmentOutlined";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import Divider from "@mui/material/Divider";
+import Drawer from "@mui/material/Drawer";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { useAuthStore } from "@/lib/store";
 
+const DRAWER_WIDTH = 264;
+
 const nav = [
-  { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
-  { href: "/dashboard/jobs", label: "Jobs", icon: BriefcaseBusiness },
-  { href: "/dashboard/applications", label: "Applications", icon: ClipboardList },
-  { href: "/dashboard/analyze", label: "Analyze", icon: Brain },
-  { href: "/dashboard/analytics", label: "Analytics", icon: Bell },
-  { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+  { href: "/dashboard", label: "Dashboard", icon: BarChartIcon },
+  { href: "/dashboard/jobs", label: "Jobs", icon: WorkIcon },
+  { href: "/dashboard/applications", label: "Applications", icon: AssignmentIcon },
+  { href: "/dashboard/analyze", label: "Analyze", icon: PsychologyIcon },
+  { href: "/dashboard/analytics", label: "Analytics", icon: NotificationsIcon },
+  { href: "/dashboard/profile", label: "Profile", icon: PersonIcon },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -26,87 +46,131 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [hydrate, router]);
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[280px_1fr]">
-      {/* Sidebar */}
-      <aside className="sticky top-0 h-screen border-r border-gray-200 bg-white shadow-sm md:shadow-none">
-        {/* Logo Section */}
-        <div className="border-b border-gray-200 px-6 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg">
-              <BriefcaseBusiness className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-gray-900">Job Tracker</p>
-              <p className="text-xs font-medium text-gray-500">AI-powered</p>
-            </div>
-          </div>
-        </div>
+    <Box sx={{ display: "flex", minHeight: "100dvh", bgcolor: "background.default" }}>
+      <Drawer
+        variant="permanent"
+        sx={{
+          width: DRAWER_WIDTH,
+          flexShrink: 0,
+          [`& .MuiDrawer-paper`]: {
+            width: DRAWER_WIDTH,
+            boxSizing: "border-box",
+            borderRight: "1px solid",
+            borderColor: "divider",
+            display: "flex",
+            flexDirection: "column",
+          },
+        }}
+      >
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ px: 3, py: 2.5 }}>
+          <Avatar variant="rounded" sx={{ bgcolor: "primary.main", width: 44, height: 44 }}>
+            <WorkIcon />
+          </Avatar>
+          <Box>
+            <Typography variant="body2" fontWeight={700}>
+              Job Tracker
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              AI-powered
+            </Typography>
+          </Box>
+        </Stack>
+        <Divider />
 
-        {/* Navigation */}
-        <nav className="space-y-2 px-3 py-5">
+        <List sx={{ px: 1.5, py: 2, flex: 1 }}>
           {nav.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
             return (
-              <Link
+              <ListItemButton
                 key={item.href}
+                component={Link}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all ${
-                  active
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                }`}
+                selected={active}
+                sx={{
+                  borderRadius: 2,
+                  mb: 0.5,
+                  "&.Mui-selected": {
+                    bgcolor: "primary.main",
+                    color: "primary.contrastText",
+                    "&:hover": { bgcolor: "primary.dark" },
+                    "& .MuiListItemIcon-root": { color: "primary.contrastText" },
+                  },
+                }}
               >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </Link>
+                <ListItemIcon sx={{ minWidth: 36, color: active ? "inherit" : "text.secondary" }}>
+                  <Icon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText
+                  primaryTypographyProps={{ fontSize: 14, fontWeight: 500 }}
+                  primary={item.label}
+                />
+              </ListItemButton>
             );
           })}
-        </nav>
+        </List>
 
-        {/* Logout Button */}
-        <div className="absolute bottom-6 left-3 right-3">
-          <button
-            className="flex w-full items-center gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900"
+        <Box sx={{ p: 1.5 }}>
+          <ListItemButton
             onClick={() => {
               logout();
               router.push("/auth/login");
             }}
+            sx={{ borderRadius: 2, border: "1px solid", borderColor: "divider" }}
           >
-            <LogOut className="h-4 w-4" />
-            Sign Out
-          </button>
-        </div>
-      </aside>
+            <ListItemIcon sx={{ minWidth: 36, color: "text.secondary" }}>
+              <LogoutIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primaryTypographyProps={{ fontSize: 14, fontWeight: 500 }} primary="Sign out" />
+          </ListItemButton>
+        </Box>
+      </Drawer>
 
-      {/* Main Content */}
-      <main className="min-w-0">
-        {/* Header Card */}
-        <div className="border-b border-gray-200 bg-gradient-to-br from-white via-blue-50/30 to-white px-6 py-6 md:px-8 md:py-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="text-sm font-semibold text-blue-600">
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
+        <Box
+          sx={{
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            px: { xs: 3, md: 4 },
+            py: { xs: 3, md: 4 },
+            background: "linear-gradient(135deg, #ffffff 0%, #eef2ff 100%)",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            justifyContent="space-between"
+            alignItems={{ md: "flex-end" }}
+            spacing={2}
+          >
+            <Box>
+              <Typography variant="body2" color="primary.main" fontWeight={600}>
                 Welcome{user ? `, ${user.full_name.split(" ")[0]}` : ""}
-              </p>
-              <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
+              </Typography>
+              <Typography variant="h4" fontWeight={700} sx={{ mt: 0.5 }}>
                 Job Application Tracker
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm text-gray-600">
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 520 }}>
                 Track roles, analyze resume fit, and manage your application pipeline
-              </p>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/50 px-4 py-3 text-sm font-semibold text-blue-700">
-              <Brain className="h-4 w-4" />
-              AI-Powered Insights
-            </div>
-          </div>
-        </div>
+              </Typography>
+            </Box>
+            <Chip
+              icon={<AutoAwesomeIcon />}
+              label="AI-Powered Insights"
+              sx={{
+                bgcolor: "#eef2ff",
+                color: "primary.dark",
+                border: "1px solid",
+                borderColor: "primary.light",
+                px: 1,
+                py: 2.5,
+                fontWeight: 600,
+              }}
+            />
+          </Stack>
+        </Box>
 
-        {/* Page Content */}
-        <div className="px-6 py-6 md:px-8 md:py-8">
-          {children}
-        </div>
-      </main>
-    </div>
+        <Box sx={{ px: { xs: 3, md: 4 }, py: { xs: 3, md: 4 } }}>{children}</Box>
+      </Box>
+    </Box>
   );
 }

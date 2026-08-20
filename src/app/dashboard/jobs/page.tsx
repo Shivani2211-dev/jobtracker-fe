@@ -1,30 +1,219 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Brain, Building2, LinkIcon, MapPin, Plus, Trash2 } from "lucide-react";
+import AddIcon from "@mui/icons-material/Add";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import BusinessIcon from "@mui/icons-material/Business";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import LaunchIcon from "@mui/icons-material/Launch";
+import PlaceIcon from "@mui/icons-material/PlaceOutlined";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
+import FormControl from "@mui/material/FormControl";
+import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Paper from "@mui/material/Paper";
+import Select from "@mui/material/Select";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { analyzeApi, jobsApi } from "@/lib/api";
 import type { AIAnalysisResult, Job, Status } from "@/types";
-import { STATUS_CONFIG } from "@/types";
 
-const statuses: Status[] = ["Applied", "Interview", "Offer", "Rejected"];
+const STATUSES: Status[] = ["Applied", "Interview", "Offer", "Rejected"];
+
+const STATUS_COLOR: Record<Status, "info" | "warning" | "success" | "error"> = {
+  Applied: "info",
+  Interview: "warning",
+  Offer: "success",
+  Rejected: "error",
+};
+
+function StatusChip({ status }: { status: Status }) {
+  return <Chip label={status} color={STATUS_COLOR[status]} size="small" variant="outlined" />;
+}
+
+function ScoreRing({ score }: { score: number }) {
+  const R = 20;
+  const CIRC = 2 * Math.PI * R;
+  const offset = CIRC - (score / 100) * CIRC;
+  const color = score >= 70 ? "#059669" : score >= 45 ? "#d97706" : "#dc2626";
+
+  return (
+    <Box sx={{ position: "relative", height: 48, width: 48, flexShrink: 0 }}>
+      <svg viewBox="0 0 48 48" width={48} height={48} role="img" aria-label={`${score}% fit score`}>
+        <circle cx="24" cy="24" r={R} fill="none" stroke="#e2e8f0" strokeWidth="5" />
+        <circle
+          cx="24"
+          cy="24"
+          r={R}
+          fill="none"
+          stroke={color}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={CIRC}
+          strokeDashoffset={offset}
+          transform="rotate(-90 24 24)"
+          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(.4,0,.2,1)" }}
+        />
+      </svg>
+      <Box sx={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Typography variant="caption" fontWeight={700} sx={{ color, fontFamily: "monospace" }}>
+          {score}
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
+
+function AnalysisCol({
+  title,
+  items,
+  color,
+}: {
+  title: string;
+  items: string[];
+  color: string;
+}) {
+  return (
+    <Paper variant="outlined" sx={{ p: 1.5, height: "100%" }}>
+      <Typography
+        variant="caption"
+        sx={{ color, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", display: "block", mb: 1 }}
+      >
+        {title}
+      </Typography>
+      <Stack spacing={0.75}>
+        {items.map((item) => (
+          <Stack key={item} direction="row" spacing={1} alignItems="flex-start">
+            <Box sx={{ mt: 0.7, height: 6, width: 6, borderRadius: "50%", bgcolor: color, flexShrink: 0 }} />
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+              {item}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Paper>
+  );
+}
+
+function AddJobDialog({ open, onClose, onSave }: { open: boolean; onClose: () => void; onSave: (formData: FormData) => Promise<void> }) {
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await onSave(new FormData(e.currentTarget));
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <Box component="form" onSubmit={handleSubmit}>
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          Add job
+          <IconButton onClick={onClose} size="small">
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+        <Divider />
+        <DialogContent>
+          <Grid container spacing={2} sx={{ mt: 0.25 }}>
+            <Grid size={6}>
+              <TextField name="company" label="Company" placeholder="e.g. Stripe" required fullWidth />
+            </Grid>
+            <Grid size={6}>
+              <TextField name="title" label="Role title" placeholder="e.g. SWE Intern" required fullWidth />
+            </Grid>
+            <Grid size={6}>
+              <FormControl fullWidth size="small">
+                <InputLabel id="status-label">Status</InputLabel>
+                <Select labelId="status-label" name="status" label="Status" defaultValue="Applied">
+                  {STATUSES.map((s) => (
+                    <MenuItem key={s} value={s}>
+                      {s}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid size={6}>
+              <TextField name="location" label="Location" placeholder="San Francisco, CA" fullWidth />
+            </Grid>
+            <Grid size={12}>
+              <TextField name="url" label="Job URL" type="url" placeholder="https://..." fullWidth />
+            </Grid>
+            <Grid size={12}>
+              <TextField
+                name="description"
+                label="Job description"
+                helperText="Needed for AI scoring"
+                placeholder="Paste the full job description…"
+                required
+                multiline
+                minRows={5}
+                fullWidth
+              />
+            </Grid>
+            <Grid size={12}>
+              <TextField
+                name="notes"
+                label="Notes"
+                placeholder="Referral contact, prep notes…"
+                multiline
+                minRows={2}
+                fullWidth
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <Divider />
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={onClose} color="inherit">
+            Cancel
+          </Button>
+          <Button type="submit" variant="contained" disabled={saving}>
+            {saving ? "Saving…" : "Save job"}
+          </Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
+  );
+}
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [selected, setSelected] = useState<Job | null>(null);
   const [analysis, setAnalysis] = useState<AIAnalysisResult | null>(null);
-  const [loadingAnalysis, setLoadingAnalysis] = useState(false);
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function load() {
     const data = await jobsApi.list();
     setJobs(data);
-    setSelected((current) => data.find((job) => job.id === current?.id) || data[0] || null);
+    setSelected((cur) => data.find((j) => j.id === cur?.id) ?? data[0] ?? null);
   }
 
   useEffect(() => {
     load().catch(() => undefined);
   }, []);
 
-  async function create(formData: FormData) {
+  async function handleCreate(formData: FormData) {
     await jobsApi.create({
       company: String(formData.get("company")),
       title: String(formData.get("title")),
@@ -39,275 +228,287 @@ export default function JobsPage() {
 
   async function updateStatus(job: Job, status: Status) {
     const updated = await jobsApi.update(job.id, { status });
-    setJobs((items) => items.map((item) => (item.id === job.id ? updated : item)));
+    setJobs((items) => items.map((i) => (i.id === job.id ? updated : i)));
     setSelected(updated);
   }
 
   async function runAnalysis(job: Job) {
-    setLoadingAnalysis(true);
+    setLoadingAI(true);
+    setAnalysis(null);
     try {
       const result = await analyzeApi.job(job.id);
       setAnalysis(result);
       await load();
     } finally {
-      setLoadingAnalysis(false);
+      setLoadingAI(false);
+    }
+  }
+
+  async function deleteJob(job: Job) {
+    if (!confirm(`Delete "${job.title}" at ${job.company}?`)) return;
+    setDeleting(true);
+    try {
+      await jobsApi.remove(job.id);
+      setAnalysis(null);
+      await load();
+    } finally {
+      setDeleting(false);
     }
   }
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[380px_1fr]">
-      {/* Left Sidebar */}
-      <div className="grid content-start gap-5">
-        {/* Add Job Form */}
-        <form action={create} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <div className="mb-6 flex items-start gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
-              <Plus className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="font-semibold text-gray-900">Add New Job</h2>
-              <p className="mt-1 text-xs text-gray-600">Capture the role details</p>
-            </div>
-          </div>
-          <div className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">Company</label>
-                <input name="company" placeholder="Company name" required />
-              </div>
-              <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">Job Title</label>
-                <input name="title" placeholder="e.g. Senior Engineer" required />
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">Status</label>
-                <select name="status" defaultValue="Applied">
-                  {statuses.map((status) => (
-                    <option key={status}>{status}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">Location</label>
-                <input name="location" placeholder="e.g. San Francisco, CA" />
-              </div>
-            </div>
-            <div>
-              <label className="mb-2 block text-xs font-semibold text-gray-600">Job URL</label>
-              <input name="url" placeholder="https://..." type="url" />
-            </div>
-            <div>
-              <label className="mb-2 block text-xs font-semibold text-gray-600">Job Description</label>
-              <textarea name="description" placeholder="Paste the full job description..." required rows={6} />
-            </div>
-            <div>
-              <label className="mb-2 block text-xs font-semibold text-gray-600">Notes</label>
-              <textarea name="notes" placeholder="Add any relevant notes..." rows={3} />
-            </div>
-            <button className="rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2.5 font-semibold text-white shadow-md shadow-blue-500/30 hover:shadow-lg hover:shadow-blue-500/40 hover:from-blue-700 hover:to-blue-800">
-              Save Job
-            </button>
-          </div>
-        </form>
+    <>
+      <AddJobDialog open={showModal} onClose={() => setShowModal(false)} onSave={handleCreate} />
 
-        {/* Jobs List */}
-        <div className="grid gap-3">
-          {jobs.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 py-8 text-center">
-              <Building2 className="mx-auto mb-3 h-8 w-8 text-gray-400" />
-              <p className="text-sm font-medium text-gray-600">No jobs added yet</p>
-            </div>
+      <Paper variant="outlined" sx={{ display: "grid", gridTemplateColumns: "280px 1fr", height: "calc(100dvh - 220px)", minHeight: 520, overflow: "hidden" }}>
+        {/* Left panel */}
+        <Box sx={{ display: "flex", flexDirection: "column", borderRight: "1px solid", borderColor: "divider" }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1.75, borderBottom: "1px solid", borderColor: "divider" }}>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography variant="body2" fontWeight={700}>
+                Jobs
+              </Typography>
+              <Chip label={jobs.length} size="small" sx={{ height: 20, fontFamily: "monospace" }} />
+            </Stack>
+            <Button size="small" variant="contained" color="secondary" startIcon={<AddIcon fontSize="small" />} onClick={() => setShowModal(true)}>
+              Add job
+            </Button>
+          </Stack>
+
+          <Box sx={{ flex: 1, overflowY: "auto", p: 1.5 }}>
+            {jobs.length === 0 ? (
+              <Stack alignItems="center" spacing={1} sx={{ py: 8, textAlign: "center" }}>
+                <BusinessIcon sx={{ color: "grey.300" }} />
+                <Typography variant="body2" fontWeight={600}>
+                  No jobs yet
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Add a role to start tracking.
+                </Typography>
+              </Stack>
+            ) : (
+              <Stack spacing={0.75}>
+                {jobs.map((job) => {
+                  const isActive = selected?.id === job.id;
+                  return (
+                    <Paper
+                      key={job.id}
+                      variant="outlined"
+                      onClick={() => {
+                        setSelected(job);
+                        setAnalysis(null);
+                      }}
+                      sx={{
+                        cursor: "pointer",
+                        borderColor: isActive ? "divider" : "transparent",
+                        bgcolor: isActive ? "grey.50" : "transparent",
+                        borderLeft: isActive ? "3px solid" : "3px solid transparent",
+                        borderLeftColor: isActive ? "secondary.main" : "transparent",
+                        px: 1.5,
+                        py: 1.25,
+                        "&:hover": { bgcolor: "grey.50" },
+                      }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
+                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                          <Typography variant="body2" fontWeight={600} noWrap>
+                            {job.title}
+                          </Typography>
+                          <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mt: 0.25 }}>
+                            <BusinessIcon sx={{ fontSize: 12, color: "text.secondary" }} />
+                            <Typography variant="caption" color="text.secondary" noWrap>
+                              {job.company}
+                            </Typography>
+                          </Stack>
+                        </Box>
+                        <StatusChip status={job.status} />
+                      </Stack>
+                      {job.fit_score != null && (
+                        <Typography variant="caption" color="primary.main" fontWeight={700} sx={{ mt: 1, display: "block", fontFamily: "monospace" }}>
+                          {job.fit_score}% fit
+                        </Typography>
+                      )}
+                    </Paper>
+                  );
+                })}
+              </Stack>
+            )}
+          </Box>
+        </Box>
+
+        {/* Right panel */}
+        <Box sx={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          {selected ? (
+            <>
+              <Box sx={{ px: 3, py: 2, borderBottom: "1px solid", borderColor: "divider" }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2}>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>
+                      {selected.title}
+                    </Typography>
+                    <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ mt: 0.75 }} alignItems="center">
+                      <Stack direction="row" spacing={0.5} alignItems="center">
+                        <BusinessIcon sx={{ fontSize: 15, color: "text.secondary" }} />
+                        <Typography variant="body2" color="text.secondary">
+                          {selected.company}
+                        </Typography>
+                      </Stack>
+                      {selected.location && (
+                        <Stack direction="row" spacing={0.5} alignItems="center">
+                          <PlaceIcon sx={{ fontSize: 15, color: "text.secondary" }} />
+                          <Typography variant="body2" color="text.secondary">
+                            {selected.location}
+                          </Typography>
+                        </Stack>
+                      )}
+                      {selected.url && (
+                        <Stack
+                          component="a"
+                          href={selected.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          direction="row"
+                          spacing={0.5}
+                          alignItems="center"
+                          sx={{ color: "primary.main", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                        >
+                          <LaunchIcon sx={{ fontSize: 15 }} />
+                          <Typography variant="body2" color="inherit">
+                            View posting
+                          </Typography>
+                        </Stack>
+                      )}
+                    </Stack>
+                  </Box>
+
+                  <Stack direction="row" spacing={1} flexShrink={0}>
+                    <FormControl size="small" sx={{ minWidth: 130 }}>
+                      <Select value={selected.status} onChange={(e) => updateStatus(selected, e.target.value as Status)}>
+                        {STATUSES.map((s) => (
+                          <MenuItem key={s} value={s}>
+                            {s}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+
+                    <Button
+                      variant="contained"
+                      color="secondary"
+                      startIcon={loadingAI ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeIcon fontSize="small" />}
+                      disabled={loadingAI}
+                      onClick={() => runAnalysis(selected)}
+                    >
+                      {loadingAI ? "Analyzing…" : "AI score"}
+                    </Button>
+
+                    <IconButton
+                      aria-label="Delete job"
+                      disabled={deleting}
+                      onClick={() => deleteJob(selected)}
+                      sx={{ border: "1px solid", borderColor: "divider", "&:hover": { borderColor: "error.main", color: "error.main", bgcolor: "error.50" } }}
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Stack>
+                </Stack>
+              </Box>
+
+              <Box sx={{ flex: 1, overflowY: "auto", px: 3, py: 2.5 }}>
+                <Stack spacing={2.5}>
+                  {selected.fit_score != null && !analysis && (
+                    <Paper variant="outlined" sx={{ p: 2, bgcolor: "grey.50", display: "flex", alignItems: "center", gap: 2 }}>
+                      <ScoreRing score={selected.fit_score} />
+                      <Box>
+                        <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: "uppercase", letterSpacing: 1 }}>
+                          Saved fit score
+                        </Typography>
+                        {selected.ai_feedback && (
+                          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                            {selected.ai_feedback}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Paper>
+                  )}
+
+                  {analysis && (
+                    <Stack spacing={1.5}>
+                      <Paper variant="outlined" sx={{ p: 2, bgcolor: "#eef2ff", borderColor: "primary.light", display: "flex", alignItems: "center", gap: 2 }}>
+                        <ScoreRing score={analysis.fit_score} />
+                        <Box>
+                          <Typography variant="caption" color="primary.main" fontWeight={700} sx={{ textTransform: "uppercase", letterSpacing: 1 }}>
+                            AI fit score
+                          </Typography>
+                          <Typography variant="body2" sx={{ mt: 0.5 }}>
+                            {analysis.summary}
+                          </Typography>
+                        </Box>
+                      </Paper>
+
+                      <Grid container spacing={1.5}>
+                        <Grid size={4}>
+                          <AnalysisCol title="Strengths" items={analysis.strengths} color="#059669" />
+                        </Grid>
+                        <Grid size={4}>
+                          <AnalysisCol title="Gaps" items={analysis.gaps} color="#d97706" />
+                        </Grid>
+                        <Grid size={4}>
+                          <AnalysisCol title="Resume edits" items={analysis.suggested_edits} color="#4f46e5" />
+                        </Grid>
+                      </Grid>
+                    </Stack>
+                  )}
+
+                  {selected.description && (
+                    <Paper variant="outlined" sx={{ p: 2, bgcolor: "grey.50" }}>
+                      <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: "uppercase", letterSpacing: 1, mb: 1, display: "block" }}>
+                        Job description
+                      </Typography>
+                      <Box sx={{ maxHeight: 208, overflow: "auto", whiteSpace: "pre-wrap" }}>
+                        <Typography variant="body2" color="text.secondary">
+                          {selected.description}
+                        </Typography>
+                      </Box>
+                    </Paper>
+                  )}
+
+                  {selected.notes && (
+                    <Paper variant="outlined" sx={{ p: 2, bgcolor: "grey.50" }}>
+                      <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: "uppercase", letterSpacing: 1, mb: 1, display: "block" }}>
+                        Notes
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {selected.notes}
+                      </Typography>
+                    </Paper>
+                  )}
+                </Stack>
+              </Box>
+            </>
           ) : (
-            jobs.map((job) => (
-              <button
-                key={job.id}
-                onClick={() => {
-                  setSelected(job);
-                  setAnalysis(null);
-                }}
-                className={`rounded-lg border-2 p-4 text-left transition-all ${
-                  selected?.id === job.id
-                    ? "border-blue-500 bg-blue-50 shadow-md"
-                    : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold text-gray-900">{job.title}</h3>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-600">
-                      <Building2 className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{job.company}</span>
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold text-white ${
-                      job.status === "Applied"
-                        ? "bg-blue-500"
-                        : job.status === "Interview"
-                          ? "bg-green-500"
-                          : job.status === "Offer"
-                            ? "bg-emerald-500"
-                            : "bg-red-500"
-                    }`}
+            <Stack flex={1} alignItems="center" justifyContent="center" spacing={1.5} sx={{ textAlign: "center" }}>
+              <BusinessIcon sx={{ fontSize: 28, color: "grey.300" }} />
+              <Box>
+                <Typography variant="body2" fontWeight={700}>
+                  No job selected
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  Pick a role from the list or{" "}
+                  <Box
+                    component="span"
+                    onClick={() => setShowModal(true)}
+                    sx={{ color: "primary.main", cursor: "pointer", "&:hover": { textDecoration: "underline" } }}
                   >
-                    {job.status}
-                  </span>
-                </div>
-                {job.fit_score ? (
-                  <p className="mt-3 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                    AI fit: {job.fit_score}%
-                  </p>
-                ) : null}
-              </button>
-            ))
+                    add one
+                  </Box>
+                  .
+                </Typography>
+              </Box>
+            </Stack>
           )}
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        {selected ? (
-          <div className="grid gap-6">
-            {/* Header */}
-            <div className="border-b border-gray-200 pb-6">
-              <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <h2 className="text-2xl font-bold text-gray-900">{selected.title}</h2>
-                  <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-600">
-                    <span className="flex items-center gap-1.5">
-                      <Building2 className="h-4 w-4" />
-                      {selected.company}
-                    </span>
-                    {selected.location ? (
-                      <span className="flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4" />
-                        {selected.location}
-                      </span>
-                    ) : null}
-                    {selected.url ? (
-                      <a
-                        className="flex items-center gap-1.5 text-blue-600 hover:underline"
-                        href={selected.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <LinkIcon className="h-4 w-4" />
-                        View posting
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-                <button
-                  className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 font-semibold text-white shadow-md shadow-blue-500/30 hover:shadow-lg hover:shadow-blue-500/40 disabled:opacity-70"
-                  disabled={loadingAnalysis}
-                  onClick={() => runAnalysis(selected)}
-                >
-                  <Brain className="h-4 w-4" />
-                  {loadingAnalysis ? "Analyzing..." : "AI Score"}
-                </button>
-              </div>
-            </div>
-
-            {/* Status */}
-            <div className="grid gap-2">
-              <label className="text-sm font-semibold text-gray-700">Pipeline Status</label>
-              <select
-                value={selected.status}
-                onChange={(event) => updateStatus(selected, event.target.value as Status)}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-medium text-gray-900"
-              >
-                {statuses.map((status) => (
-                  <option key={status}>{status}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Saved Analysis */}
-            {selected.fit_score ? (
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-blue-700">SAVED AI FIT SCORE</p>
-                    <strong className="mt-1 block text-2xl text-blue-900">{selected.fit_score}%</strong>
-                  </div>
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blue-200 to-blue-300">
-                    <span className="text-sm font-bold text-blue-900">{selected.fit_score}%</span>
-                  </div>
-                </div>
-                {selected.ai_feedback ? (
-                  <p className="mt-3 text-sm text-blue-800">{selected.ai_feedback}</p>
-                ) : null}
-              </div>
-            ) : null}
-
-            {/* Live Analysis */}
-            {analysis ? (
-              <div className="grid gap-4 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-5">
-                <div>
-                  <p className="text-xs font-semibold text-blue-700">NEW AI ANALYSIS</p>
-                  <strong className="mt-1 block text-4xl font-bold text-blue-900">{analysis.fit_score}%</strong>
-                  <p className="mt-2 text-sm text-blue-800">{analysis.summary}</p>
-                </div>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <List title="✓ Strengths" items={analysis.strengths} />
-                  <List title="⚠ Gaps" items={analysis.gaps} />
-                  <List title="✏ Edit Resume" items={analysis.suggested_edits} />
-                </div>
-              </div>
-            ) : null}
-
-            {/* Description */}
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
-              <h3 className="mb-3 font-semibold text-gray-900">Job Description</h3>
-              <div className="max-h-64 overflow-auto whitespace-pre-wrap text-sm leading-relaxed text-gray-700">
-                {selected.description}
-              </div>
-            </div>
-
-            {/* Delete Button */}
-            <button
-              className="flex w-fit items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 font-semibold text-red-700 hover:bg-red-100"
-              onClick={async () => {
-                await jobsApi.remove(selected.id);
-                setAnalysis(null);
-                await load();
-              }}
-            >
-              <Trash2 className="h-4 w-4" />
-              Delete Job
-            </button>
-          </div>
-        ) : (
-          <div className="flex min-h-96 flex-col items-center justify-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-              <Building2 className="h-8 w-8 text-gray-400" />
-            </div>
-            <div className="text-center">
-              <p className="font-semibold text-gray-900">No job selected</p>
-              <p className="mt-1 text-sm text-gray-600">Add or select a job to view details</p>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-  
-}
-
-function List({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="rounded-lg bg-white p-4">
-      <h4 className="mb-3 font-semibold text-gray-900">{title}</h4>
-      <ul className="grid gap-2 text-sm text-gray-700">
-        {items.map((item) => (
-          <li key={item} className="flex gap-2">
-            <span className="mt-1 shrink-0 text-blue-600">•</span>
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+        </Box>
+      </Paper>
+    </>
   );
 }
