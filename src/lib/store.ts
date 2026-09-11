@@ -29,7 +29,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   hydrate: () => {
     const token = localStorage.getItem("token");
-    const rawUser = localStorage.getItem("user");
-    set({ token, user: rawUser ? JSON.parse(rawUser) : null });
+    let user: User | null = null;
+    try {
+      const rawUser = localStorage.getItem("user");
+      user = rawUser ? (JSON.parse(rawUser) as User) : null;
+    } catch {
+      // Corrupt value from an older build or a manual edit - don't crash the app.
+      localStorage.removeItem("user");
+    }
+    set({ token, user });
   },
 }));

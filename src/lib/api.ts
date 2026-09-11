@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { AIAnalysisResult, AnalyticsSummary, Application, Job, ResumeParseResult, User } from "@/types";
+import type { AIAnalysisResult, AnalyticsSummary, Application, Job, ResumeParseResult, TailorResult, User } from "@/types";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
@@ -12,6 +12,25 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// An expired or invalid token: drop it and send the user back to sign in,
+// rather than leaving every dashboard request failing quietly. The auth pages
+// are exempt so a wrong password still shows its own error message.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      typeof window !== "undefined" &&
+      error?.response?.status === 401 &&
+      !window.location.pathname.startsWith("/auth")
+    ) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.assign("/auth/login");
+    }
+    return Promise.reject(error);
+  },
+);
 
 export const authApi = {
   register: async (data: { email: string; full_name: string; password: string }) =>
@@ -36,6 +55,8 @@ export const analyzeApi = {
     (await api.post<{ cover_letter: string }>("/analyze/cover-letter", data)).data,
   interviewQuestions: async (data: { job_description: string; resume_text?: string }) =>
     (await api.post<{ questions: string[] }>("/analyze/interview-questions", data)).data,
+  tailor: async (data: { job_description: string; resume_text?: string }) =>
+    (await api.post<TailorResult>("/analyze/tailor", data)).data,
 };
 
 export const applicationsApi = {

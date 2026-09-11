@@ -22,16 +22,18 @@ import { useAuthStore } from "@/lib/store";
 
 // ─── Floating card data ───────────────────────────────────────────────────────
 const CARDS = [
-  { company: "Google", role: "SWE Intern", score: 88, color: "#4285F4", badge: "Interview" },
-  { company: "Stripe", role: "Backend Eng", score: 76, color: "#635BFF", badge: "Applied" },
-  { company: "Anthropic", role: "ML Engineer", score: 92, color: "#D97706", badge: "Offer" },
-  { company: "Figma", role: "Frontend Dev", score: 61, color: "#F24E1E", badge: "Applied" },
-  { company: "Vercel", role: "DevRel Intern", score: 79, color: "#0F172A", badge: "Interview" },
-  { company: "Linear", role: "Product Eng", score: 84, color: "#5E6AD2", badge: "Applied" },
-  { company: "Notion", role: "SWE Intern", score: 70, color: "#0F172A", badge: "Phone Screen" },
-  { company: "Airbnb", role: "iOS Engineer", score: 55, color: "#FF5A5F", badge: "Saved" },
-  { company: "Plaid", role: "Fullstack Intern", score: 81, color: "#000000", badge: "Interview" },
-  { company: "Databricks", role: "Data Eng Intern", score: 68, color: "#FF3621", badge: "Applied" },
+  // Microsoft's standard fictional sample companies - this is decoration, and
+  // real company names here could be read as real results.
+  { company: "Contoso", role: "SWE Intern", score: 88, color: "#2563EB", badge: "Interview" },
+  { company: "Fabrikam", role: "Backend Eng", score: 76, color: "#7C3AED", badge: "Applied" },
+  { company: "Northwind", role: "ML Engineer", score: 92, color: "#D97706", badge: "Offer" },
+  { company: "Tailspin Toys", role: "Frontend Dev", score: 61, color: "#DC2626", badge: "Applied" },
+  { company: "Woodgrove Bank", role: "DevRel Intern", score: 79, color: "#0F172A", badge: "Interview" },
+  { company: "Litware", role: "Product Eng", score: 84, color: "#4F46E5", badge: "Applied" },
+  { company: "Proseware", role: "SWE Intern", score: 70, color: "#0F172A", badge: "Phone Screen" },
+  { company: "Adventure Works", role: "iOS Engineer", score: 55, color: "#E11D48", badge: "Saved" },
+  { company: "Alpine Ski House", role: "Fullstack Intern", score: 81, color: "#000000", badge: "Interview" },
+  { company: "Wide World Importers", role: "Data Eng Intern", score: 68, color: "#EA580C", badge: "Applied" },
 ];
 
 const BADGE_COLOR: Record<string, string> = {

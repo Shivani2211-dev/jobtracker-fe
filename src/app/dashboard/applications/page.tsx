@@ -33,6 +33,16 @@ const STATUS_COLOR: Record<Status, "info" | "warning" | "success" | "error"> = {
   Rejected: "error",
 };
 
+// <input type="datetime-local"> gives local wall-clock time with no zone
+// ("2026-09-20T14:30"). Convert it to an absolute UTC instant here, or a server
+// running in another timezone stores - and later shows - the wrong hour.
+function localInputToIso(value: FormDataEntryValue | null): string | undefined {
+  const raw = String(value || "");
+  if (!raw) return undefined;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
 
@@ -52,7 +62,7 @@ export default function ApplicationsPage() {
       source: String(formData.get("source") || ""),
       contact_name: String(formData.get("contact_name") || ""),
       contact_email: String(formData.get("contact_email") || "") || undefined,
-      follow_up_date: String(formData.get("follow_up_date") || "") || undefined,
+      follow_up_date: localInputToIso(formData.get("follow_up_date")),
       reminder_note: String(formData.get("reminder_note") || ""),
       notes: String(formData.get("notes") || ""),
     });

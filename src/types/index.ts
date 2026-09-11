@@ -69,3 +69,24 @@ export const STATUS_CONFIG: Record<Status, { label: string; color: string }> = {
   Offer: { label: "Offer", color: "bg-emerald-600" },
   Rejected: { label: "Rejected", color: "bg-rose-600" },
 };
+
+
+export type TailoredBullet = {
+  text: string;
+  evidence: string;
+  matched_keywords: string[];
+};
+
+export type RejectedBullet = {
+  text: string;
+  reason: string;
+};
+
+export type TailorResult = {
+  source: "ai" | "extractive";
+  bullets: TailoredBullet[];
+  rejected: RejectedBullet[];
+  missing_keywords: string[];
+  generated: number;
+  unsupported_rate: number;
+};
